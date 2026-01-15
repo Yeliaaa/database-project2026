@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>餐厅管理系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #d4a574 0%, #c6935a 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            width: 90%;
+        }
+        .logo {
+            font-size: 3em;
+            color: #8b4513;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        .subtitle {
+            font-size: 1.2em;
+            color: #654321;
+            margin-bottom: 40px;
+        }
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        .role-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        .role-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            border-color: #d4a574;
+        }
+        .role-icon {
+            font-size: 3em;
+            color: #d4a574;
+            margin-bottom: 20px;
+        }
+        .role-title {
+            font-size: 1.4em;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .role-description {
+            color: #666;
+            line-height: 1.5;
+        }
+        .login-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-modal.show {
+            display: flex;
+        }
+        .login-form {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        .login-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+            font-size: 1.5em;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #d4a574;
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #d4a574 0%, #c6935a 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 165, 116, 0.4);
+        }
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+        .error-message {
+            color: #dc3545;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+        .test-accounts {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-align: left;
+        }
+        .test-accounts h3 {
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .account-item {
+            margin-bottom: 10px;
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+        .role-desc {
+            font-size: 0.9em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <i class="fas fa-utensils"></i>
+        </div>
+        <h1>餐厅管理系统</h1>
+        <p class="subtitle">请选择您的身份进入系统</p>
+
+        <div class="role-grid">
+            <div class="role-card" data-role="customer">
+                <div class="role-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="role-title">客户入口</div>
+                <div class="role-description">
+                    查看菜品、在线预订、点餐服务、在线支付
+                </div>
+            </div>
+
+            <div class="role-card" data-role="frontdesk">
+                <div class="role-icon">
+                    <i class="fas fa-concierge-bell"></i>
+                </div>
+                <div class="role-title">前台端</div>
+                <div class="role-description">
+                    订单管理、顾客服务、餐桌管理、收银结算
+                </div>
+            </div>
+
+            <div class="role-card" data-role="admin">
+                <div class="role-icon">
+                    <i class="fas fa-cog"></i>
+                </div>
+                <div class="role-title">管理端</div>
+                <div class="role-description">
+                    系统管理、员工管理、菜品管理、数据统计
+                </div>
+            </div>
+        </div>
+
+        <div class="test-accounts">
+            <h3>测试账号信息</h3>
+            <div class="account-item">
+                <strong>客户：</strong> customer01 / 123456
+                <div class="role-desc">可查看菜品、预订餐桌、点餐、付款</div>
+            </div>
+            <div class="account-item">
+                <strong>前台：</strong> frontdesk01 / 123456
+                <div class="role-desc">可管理订单、顾客、菜品、餐桌</div>
+            </div>
+            <div class="account-item">
+                <strong>管理员：</strong> admin01 / 123456
+                <div class="role-desc">可进行系统全方位管理</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 登录模态框 -->
+    <div class="login-modal" id="loginModal">
+        <div class="login-form">
+            <h2 class="login-title" id="loginTitle">登录</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" name="username" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" name="password" class="form-control" required>
+                </div>
+                <div class="error-message" id="errorMessage"></div>
+                <button type="submit" class="btn btn-primary">登录</button>
+                <button type="button" class="btn btn-secondary" onclick="closeLoginModal()">取消</button>
+                <div style="margin-top:10px; text-align:center;">
+                    <a href="/register.html" class="btn btn-secondary" style="display:inline-block; width:auto; padding:8px 14px; text-decoration:none;">没有账号？ 注册</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentRole = '';
+
+        // 角色卡片点击事件
+        document.querySelectorAll('.role-card').forEach(card => {
+            card.addEventListener('click', function() {
+                currentRole = this.dataset.role;
+                const roleTitles = {
+                    customer: '客户登录',
+                    frontdesk: '前台登录',
+                    admin: '管理员登录'
+                };
+                document.getElementById('loginTitle').textContent = roleTitles[currentRole];
+                document.getElementById('loginModal').classList.add('show');
+                document.getElementById('username').focus();
+            });
+        });
+
+        // 关闭登录模态框
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.remove('show');
+            document.getElementById('loginForm').reset();
+            document.getElementById('errorMessage').textContent = '';
+        }
+
+        // 登录表单提交
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username,
+                        password,
+                        role: currentRole
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // 登录成功，保存用户信息到sessionStorage
+                    sessionStorage.setItem('user', JSON.stringify(data.user));
+                    sessionStorage.setItem('token', data.token);
+
+                    // 根据角色跳转到对应页面
+                    const rolePages = {
+                        customer: '/customer.html',
+                        frontdesk: '/frontdesk.html',
+                        admin: '/admin.html'
+                    };
+
+                    window.location.href = rolePages[currentRole];
+                } else {
+                    document.getElementById('errorMessage').textContent = data.message || '登录失败';
+                }
+            } catch (error) {
+                document.getElementById('errorMessage').textContent = '网络错误，请重试';
+                console.error('Login error:', error);
+            }
+        });
+
+        // ESC键关闭模态框
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && document.getElementById('loginModal').classList.contains('show')) {
+                closeLoginModal();
+            }
+        });
+
+        // 应用系统背景（仅在登录/选择角色首页显示）
+        function applyBackgroundImage(imageUrl) {
+            if (!imageUrl) return;
+            // 覆盖默认渐变背景，使用 cover 保持比例
+            document.body.style.background = `url('${imageUrl}') center/cover fixed no-repeat`;
+        }
+
+        // 页面加载时，如果管理员已在系统设置上传了背景并保存在 localStorage，则在此页面显示
+        (function() {
+            try {
+                const savedBackground = localStorage.getItem('systemBackgroundImage');
+                if (savedBackground) applyBackgroundImage(savedBackground);
+            } catch (e) {
+                console.warn('无法应用系统背景', e);
+            }
+        })();
+    </script>
+</body>
+</html>

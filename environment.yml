@@ -1,0 +1,8 @@
+name: canteen
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - nodejs=18.*
+  - python=3.10
+

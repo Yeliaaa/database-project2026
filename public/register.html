@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 餐厅管理系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; background: #f2f4f7; color: #333; }
+        .container { max-width: 480px; margin: 80px auto; background: #fff; padding: 28px; border-radius: 10px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+        h2 { text-align: center; margin-bottom: 18px; }
+        .form-group { margin-bottom: 14px; }
+        label { display:block; margin-bottom:6px; color:#444; font-weight:600; }
+        .form-control { width:100%; padding:10px 12px; border:1px solid #dcdfe6; border-radius:6px; font-size:14px; }
+        .btn { display:inline-block; padding:10px 16px; border-radius:6px; border:none; cursor:pointer; }
+        .btn-primary { background:linear-gradient(135deg,#d4a574,#c6935a); color:white; }
+        .btn-link { background:transparent; color:#666; border:1px solid #eee; }
+        .pw-meter { height:8px; background:#eee; border-radius:6px; overflow:hidden; margin-top:8px; }
+        .pw-meter > i { display:block; height:100%; width:0%; background:linear-gradient(90deg,#ff6b6b,#ffd43b); transition:width 0.2s ease; }
+        .pw-text { margin-top:8px; font-size:13px; color:#666; }
+        .success { background:#d4edda; color:#155724; padding:8px; border-radius:6px; }
+        .error { background:#f8d7da; color:#721c24; padding:8px; border-radius:6px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>创建新账号</h2>
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="username">用户名 *</label>
+                <input id="username" name="username" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="role">注册类型</label>
+                <select id="role" name="role" class="form-control">
+                    <option value="customer">顾客 (customer)</option>
+                    <option value="frontdesk">前台 (frontdesk)</option>
+                    <option value="admin">管理员 (admin)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="password">密码 *</label>
+                <input id="password" name="password" type="password" class="form-control" required>
+                <div class="pw-meter" aria-hidden><i id="pwBar"></i></div>
+                <div class="pw-text" id="pwText">请设置至少8位密码，包含字母和数字以提高强度。</div>
+            </div>
+            <div class="form-group">
+                <label for="confirm">确认密码 *</label>
+                <input id="confirm" name="confirm" type="password" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="name">姓名</label>
+                <input id="name" name="name" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="phone">电话</label>
+                <input id="phone" name="phone" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="email">邮箱</label>
+                <input id="email" name="email" type="email" class="form-control">
+            </div>
+
+            <div id="message" style="margin-bottom:12px;"></div>
+
+            <div style="display:flex; gap:10px; justify-content:space-between; align-items:center;">
+                <button type="submit" class="btn btn-primary">注册</button>
+                <a href="/" class="btn btn-link">返回登录</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const passwordEl = document.getElementById('password');
+        const confirmEl = document.getElementById('confirm');
+        const pwBar = document.getElementById('pwBar');
+        const pwText = document.getElementById('pwText');
+        const msg = document.getElementById('message');
+
+        function evaluatePassword(pw) {
+            let score = 0;
+            if (!pw) return score;
+            // 长度
+            if (pw.length >= 8) score += 1;
+            if (pw.length >= 12) score += 1;
+            // 包含小写
+            if (/[a-z]/.test(pw)) score += 1;
+            // 包含大写
+            if (/[A-Z]/.test(pw)) score += 1;
+            // 包含数字
+            if (/[0-9]/.test(pw)) score += 1;
+            // 包含特殊字符
+            if (/[^A-Za-z0-9]/.test(pw)) score += 1;
+            return score; // 最大6
+        }
+
+        function updatePwMeter() {
+            const val = passwordEl.value;
+            const score = evaluatePassword(val);
+            const percent = Math.min(100, Math.round((score / 6) * 100));
+            pwBar.style.width = percent + '%';
+
+            let text = '很弱';
+            if (score <= 1) text = '很弱';
+            else if (score <= 3) text = '一般';
+            else if (score <= 4) text = '良好';
+            else text = '很强';
+
+            pwText.textContent = `密码强度：${text} (${percent}%)`;
+        }
+
+        passwordEl.addEventListener('input', updatePwMeter);
+
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            msg.innerHTML = '';
+
+            const username = document.getElementById('username').value.trim();
+            const password = passwordEl.value;
+            const role = document.getElementById('role') ? document.getElementById('role').value : 'customer';
+            const confirm = confirmEl.value;
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const email = document.getElementById('email').value.trim();
+
+            if (password !== confirm) {
+                msg.innerHTML = '<div class="error">两次输入的密码不一致</div>';
+                return;
+            }
+
+            if (evaluatePassword(password) < 2) {
+                msg.innerHTML = '<div class="error">密码太弱，请使用更复杂的密码（建议至少8位，包含字母与数字）。</div>';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, name, phone, email, role })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    msg.innerHTML = '<div class="success">注册成功，正在跳转到登录页面...</div>';
+                    setTimeout(() => { window.location.href = '/'; }, 1600);
+                } else {
+                    msg.innerHTML = `<div class="error">注册失败：${data.message || data.error || '未知错误'}</div>`;
+                }
+            } catch (err) {
+                console.error('注册请求失败', err);
+                msg.innerHTML = '<div class="error">网络错误，请重试</div>';
+            }
+        });
+    </script>
+</body>
+</html>
